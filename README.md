@@ -150,9 +150,9 @@ To test the real-time interaction between customer and driver:
    - Click **"ACCEPT"**. The ringing stops and both tabs update.
 
 4. **Follow the Ride Lifecycle**:
-   - On Driver tab: Click **"📍 I Have Arrived at Pickup Location"** &rarr; status updates to `DRIVER_ARRIVING` on both screens.
-   - On Driver tab: Click **"🚀 Passenger Boarded — Start Trip"** &rarr; status updates to `STARTED`.
-   - On Driver tab: Click **"🏁 Complete Trip & Collect Fare"** &rarr; ride is marked `COMPLETED`.
+   - On Driver tab: Click **" I Have Arrived at Pickup Location"** &rarr; status updates to `DRIVER_ARRIVING` on both screens.
+   - On Driver tab: Click **" Passenger Boarded — Start Trip"** &rarr; status updates to `STARTED`.
+   - On Driver tab: Click **" Complete Trip & Collect Fare"** &rarr; ride is marked `COMPLETED`.
    - Customer tab shows completion receipt and a 5-star feedback prompt.
 
 5. **Check Admin Command Center**:
