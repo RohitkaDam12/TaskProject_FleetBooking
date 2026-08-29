@@ -1,5 +1,11 @@
 const Ride = require('../models/Ride');
 const User = require('../models/User');
+const {
+  emitRideCreated,
+  emitRideAccepted,
+  emitRideUpdated,
+  emitRideCancelled
+} = require('../config/socket');
 
 const createRide = async (req, res) => {
   try {
@@ -19,7 +25,14 @@ const createRide = async (req, res) => {
     });
 
     await ride.save();
-    res.status(201).json(ride);
+
+    const populatedRide = await Ride.findById(ride._id)
+      .populate('customerId', 'name email')
+      .populate('driverId', 'name email');
+
+    emitRideCreated(populatedRide);
+
+    res.status(201).json(populatedRide);
   } catch (error) {
     res.status(500).json({ error: 'Failed to create ride' });
   }
@@ -93,7 +106,7 @@ const acceptRide = async (req, res) => {
           }
         }
       },
-      { new: true }
+      { returnDocument: 'after' }
     );
 
     if (!ride) {
@@ -104,7 +117,13 @@ const acceptRide = async (req, res) => {
       return res.status(404).json({ error: 'Ride not found' });
     }
 
-    res.json(ride);
+    const populatedRide = await Ride.findById(ride._id)
+      .populate('customerId', 'name email')
+      .populate('driverId', 'name email');
+
+    emitRideAccepted(populatedRide);
+
+    res.json(populatedRide);
   } catch (error) {
     res.status(500).json({ error: 'Failed to accept ride' });
   }
@@ -117,14 +136,18 @@ const rejectRide = async (req, res) => {
       { 
         $unset: { driverId: 1 }
       },
-      { new: true }
+      { returnDocument: 'after' }
     );
 
     if (!ride) {
       return res.status(404).json({ error: 'Ride not found' });
     }
 
-    res.json(ride);
+    const populatedRide = await Ride.findById(ride._id)
+      .populate('customerId', 'name email')
+      .populate('driverId', 'name email');
+
+    res.json(populatedRide);
   } catch (error) {
     res.status(500).json({ error: 'Failed to reject ride' });
   }
@@ -163,7 +186,14 @@ const updateRideStatus = async (req, res) => {
     });
 
     await ride.save();
-    res.json(ride);
+
+    const populatedRide = await Ride.findById(ride._id)
+      .populate('customerId', 'name email')
+      .populate('driverId', 'name email');
+
+    emitRideUpdated(populatedRide);
+
+    res.json(populatedRide);
   } catch (error) {
     res.status(500).json({ error: 'Failed to update status' });
   }
@@ -192,7 +222,14 @@ const cancelRide = async (req, res) => {
     });
 
     await ride.save();
-    res.json(ride);
+
+    const populatedRide = await Ride.findById(ride._id)
+      .populate('customerId', 'name email')
+      .populate('driverId', 'name email');
+
+    emitRideCancelled(populatedRide);
+
+    res.json(populatedRide);
   } catch (error) {
     res.status(500).json({ error: 'Failed to cancel ride' });
   }
@@ -207,3 +244,4 @@ module.exports = {
   updateRideStatus,
   cancelRide
 };
+

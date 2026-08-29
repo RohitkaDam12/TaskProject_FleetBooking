@@ -3,9 +3,10 @@
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import api from "@/lib/api";
+import { soundManager } from "@/lib/sound";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Truck, ShieldCheck, Zap } from "lucide-react";
+import { Navigation, ShieldCheck, Zap } from "lucide-react";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -38,6 +39,7 @@ export default function LoginPage() {
     setError("");
 
     try {
+      soundManager.unlockAudio();
       const response = await api.post("/auth/login", { email, password });
       const { token, user } = response.data;
       
@@ -48,7 +50,7 @@ export default function LoginPage() {
       else if (user.role === "DRIVER") router.push("/driver/dashboard");
       else if (user.role === "ADMIN") router.push("/admin/dashboard");
     } catch (err: any) {
-      setError(err.response?.data?.error || "Failed to login. Please check your credentials.");
+      setError(err.response?.data?.error || "Failed to sign in. Please check your credentials.");
     } finally {
       setLoading(false);
     }
@@ -56,114 +58,110 @@ export default function LoginPage() {
 
   if (checkingAuth) {
     return (
-      <div className="min-h-screen bg-slate-50 flex items-center justify-center">
-        <div className="w-8 h-8 border-4 border-indigo-600 border-t-transparent rounded-full animate-spin"></div>
+      <div className="min-h-screen bg-slate-950 flex items-center justify-center">
+        <div className="w-10 h-10 border-4 border-indigo-500 border-t-transparent rounded-full animate-spin"></div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 flex">
-      {/* Left panel - Branding */}
-      <div className="hidden lg:flex flex-col justify-between w-1/2 bg-indigo-600 text-white p-12 relative overflow-hidden">
-        <div className="absolute top-0 left-0 w-full h-full bg-gradient-to-br from-indigo-500 to-indigo-900 opacity-90 z-0"></div>
-        <div className="absolute -bottom-32 -left-32 w-96 h-96 bg-white opacity-10 rounded-full blur-3xl"></div>
-        <div className="absolute top-1/4 right-10 w-72 h-72 bg-blue-400 opacity-20 rounded-full blur-3xl"></div>
+    <div className="min-h-screen bg-slate-950 text-slate-100 flex font-sans selection:bg-indigo-500/30">
+      {/* Left panel - Branding Hero */}
+      <div className="hidden lg:flex flex-col justify-between w-1/2 bg-gradient-to-br from-indigo-950 via-slate-900 to-slate-950 p-16 relative overflow-hidden border-r border-slate-800">
+        <div className="absolute top-0 right-0 w-96 h-96 bg-indigo-500/10 rounded-full blur-3xl pointer-events-none"></div>
+        <div className="absolute bottom-10 left-10 w-96 h-96 bg-blue-500/10 rounded-full blur-3xl pointer-events-none"></div>
         
         <div className="relative z-10">
-          <div className="flex items-center gap-3 mb-12">
-            <div className="bg-white/20 p-2 rounded-xl backdrop-blur-md">
-              <Truck className="h-8 w-8 text-white" />
+          <div className="flex items-center gap-3 mb-16">
+            <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-blue-600 via-indigo-600 to-purple-600 flex items-center justify-center shadow-lg shadow-indigo-600/30 ring-1 ring-white/20">
+              <Navigation className="h-6 w-6 text-white transform -rotate-45" />
             </div>
-            <span className="text-2xl font-bold tracking-tight">FleetFlow</span>
+            <div>
+              <span className="text-2xl font-black tracking-tight text-white">FleetFlow</span>
+              <p className="text-xs text-indigo-400 font-bold uppercase tracking-wider">Enterprise Fleet OS</p>
+            </div>
           </div>
-          
-          <h1 className="text-5xl font-extrabold tracking-tight leading-tight mb-6 mt-20">
-            The modern way to manage your fleet operations.
+
+          <h1 className="text-5xl font-black tracking-tight leading-tight text-white mb-6">
+            Unified Intelligent Fleet Booking & Telematics
           </h1>
-          <p className="text-indigo-100 text-xl max-w-md font-medium">
-            Seamlessly connect drivers, customers, and operations in one unified platform.
+          <p className="text-slate-300 text-lg max-w-lg font-normal leading-relaxed">
+            Experience lightning-fast ride dispatching, seamless driver audio alerts, and real-time live route telematics across all devices.
           </p>
         </div>
 
-        <div className="relative z-10 flex gap-6 mt-20">
-          <div className="flex items-center gap-2">
-            <ShieldCheck className="w-5 h-5 text-indigo-200" />
-            <span className="text-sm font-medium text-indigo-100">Secure & Encrypted</span>
+        <div className="relative z-10 grid grid-cols-2 gap-4 pt-12 border-t border-slate-800/80">
+          <div className="flex items-center gap-3">
+            <div className="w-8 h-8 rounded-xl bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center text-indigo-400">
+              <ShieldCheck className="w-4 h-4" />
+            </div>
+            <div>
+              <p className="text-xs font-bold text-white">End-to-End Encrypted</p>
+              <p className="text-[10px] text-slate-400">Role-based JWT security</p>
+            </div>
           </div>
-          <div className="flex items-center gap-2">
-            <Zap className="w-5 h-5 text-indigo-200" />
-            <span className="text-sm font-medium text-indigo-100">Real-time Sync</span>
+
+          <div className="flex items-center gap-3">
+            <div className="w-8 h-8 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400">
+              <Zap className="w-4 h-4" />
+            </div>
+            <div>
+              <p className="text-xs font-bold text-white">Sub-second Socket Sync</p>
+              <p className="text-[10px] text-slate-400">Real-time driver ringing</p>
+            </div>
           </div>
         </div>
       </div>
 
-      {/* Right panel - Login */}
-      <div className="w-full lg:w-1/2 flex items-center justify-center p-8 relative">
+      {/* Right panel - Form */}
+      <div className="w-full lg:w-1/2 flex items-center justify-center p-6 sm:p-12 relative">
         <div className="w-full max-w-md space-y-8 relative z-10">
-          <div className="text-center lg:text-left space-y-2">
-            <h2 className="text-3xl font-bold tracking-tight text-slate-900">Welcome back</h2>
-            <p className="text-slate-500 font-medium">Please enter your details to sign in.</p>
+          <div>
+            <span className="text-xs font-bold text-indigo-400 uppercase tracking-wider">Access Portal</span>
+            <h2 className="text-3xl font-black tracking-tight text-white mt-1">Sign in to your account</h2>
           </div>
 
-          <form onSubmit={handleLogin} className="space-y-6 mt-8">
+          <form onSubmit={handleLogin} className="space-y-5">
             {error && (
-              <div className="bg-red-50 text-red-600 p-4 rounded-xl text-sm font-medium border border-red-100 flex items-center gap-3 shadow-sm animate-in fade-in slide-in-from-top-2">
-                <div className="w-1.5 h-1.5 rounded-full bg-red-600 shrink-0"></div>
+              <div className="bg-rose-950/40 border border-rose-500/30 text-rose-300 p-3.5 rounded-2xl text-xs font-medium flex items-center gap-2.5">
+                <span className="w-1.5 h-1.5 rounded-full bg-rose-400 shrink-0" />
                 {error}
               </div>
             )}
             
             <div className="space-y-4">
-              <div className="space-y-2">
-                <label className="text-sm font-semibold text-slate-700">Email Address</label>
+              <div>
+                <label className="text-xs font-semibold text-slate-300 block mb-1.5">Email Address</label>
                 <Input
                   type="email"
                   placeholder="name@example.com"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   required
-                  className="bg-white/50 backdrop-blur-sm border-slate-200 focus:border-indigo-500 focus:ring-indigo-500 h-12 transition-all shadow-sm rounded-xl"
+                  className="bg-slate-900 border-slate-800 focus:border-indigo-500 text-slate-100 h-12 rounded-xl text-xs"
                 />
               </div>
-              <div className="space-y-2">
-                <div className="flex items-center justify-between">
-                  <label className="text-sm font-semibold text-slate-700">Password</label>
-                </div>
+              <div>
+                <label className="text-xs font-semibold text-slate-300 block mb-1.5">Password</label>
                 <Input
                   type="password"
+                  placeholder="••••••••"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   required
-                  className="bg-white/50 backdrop-blur-sm border-slate-200 focus:border-indigo-500 focus:ring-indigo-500 h-12 transition-all shadow-sm rounded-xl"
+                  className="bg-slate-900 border-slate-800 focus:border-indigo-500 text-slate-100 h-12 rounded-xl text-xs"
                 />
               </div>
             </div>
 
             <Button 
               type="submit" 
-              className="w-full h-12 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-xl shadow-md hover:shadow-lg transition-all" 
+              className="w-full h-12 bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-500 hover:to-blue-500 text-white font-bold text-xs uppercase tracking-wider rounded-xl shadow-lg shadow-indigo-600/25 transition-all mt-2" 
               disabled={loading}
             >
-              {loading ? "Signing in..." : "Sign in to Dashboard"}
+              {loading ? "Authenticating..." : "Sign In"}
             </Button>
           </form>
-
-          <div className="pt-8 mt-8 border-t border-slate-200">
-            <p className="text-sm font-medium text-slate-500 mb-4 text-center lg:text-left">Demo credentials available:</p>
-            <div className="grid grid-cols-2 gap-3">
-              <div className="bg-slate-100 p-3 rounded-lg text-xs font-mono text-slate-600 border border-slate-200">
-                <span className="font-bold text-slate-800">Customer:</span><br/>customer@test.com
-              </div>
-              <div className="bg-slate-100 p-3 rounded-lg text-xs font-mono text-slate-600 border border-slate-200">
-                <span className="font-bold text-slate-800">Driver 1-10:</span><br/>driver1@test.com
-              </div>
-              <div className="bg-slate-100 p-3 rounded-lg text-xs font-mono text-slate-600 border border-slate-200 col-span-2">
-                <span className="font-bold text-slate-800">Admin:</span> admin@test.com
-              </div>
-            </div>
-            <p className="text-xs text-center font-medium text-slate-400 mt-4">Password for all accounts is <span className="font-bold">password123</span></p>
-          </div>
         </div>
       </div>
     </div>
